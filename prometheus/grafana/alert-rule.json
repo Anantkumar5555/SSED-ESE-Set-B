@@ -1,0 +1,54 @@
+{
+  "title": "High Backend API Latency",
+  "ruleGroup": "food-ordering-latency",
+  "folderUID": "food-ordering-alerts",
+  "noDataState": "OK",
+  "execErrState": "Error",
+  "for": "2m",
+  "intervalSeconds": 60,
+  "condition": "C",
+  "annotations": {
+    "summary": "High Backend API Latency (p95 > 1s)",
+    "description": "95th percentile HTTP response latency for the Food Ordering backend exceeded 1 second for 2 consecutive minutes with active traffic (> 0.05 req/s)."
+  },
+  "labels": {
+    "severity": "warning",
+    "service": "food-ordering-backend"
+  },
+  "data": [
+    {
+      "refId": "A",
+      "relativeTimeRange": { "from": 300, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "relativeTimeRange": { "from": 300, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "sum(rate(http_server_requests_seconds_count[5m]))",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "B"
+      }
+    },
+    {
+      "refId": "C",
+      "relativeTimeRange": { "from": 300, "to": 0 },
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "math",
+        "expression": "($A > 1) && ($B > 0.05)",
+        "refId": "C"
+      }
+    }
+  ]
+}
